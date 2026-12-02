@@ -1,7 +1,7 @@
 {
-  "cliVersion": "5.20.1",
+  "cliVersion": "5.166.0",
   "generatorName": "fernapi/fern-python-sdk",
-  "generatorVersion": "5.3.6",
+  "generatorVersion": "5.16.1",
   "generatorConfig": {
     "client": {
       "class_name": "Teams"
@@ -13,6 +13,9 @@
       "use_provided_defaults": true
     }
   },
-  "originGitCommit": "219914accde9916f411f553a3e3eb35a8478eaaf",
+  "originGitCommit": "1cbfdb41ebcadc3955574b60f6cea304dbbb6d39",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual",
+  "requestedVersion": "0.0.0",
   "sdkVersion": "0.0.0"
 }
