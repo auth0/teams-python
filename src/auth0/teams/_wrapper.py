@@ -11,7 +11,9 @@ import httpx
 from auth0.teams.client import AsyncTeams as AsyncTeamsRawClient  # noqa: F401
 from auth0.teams.client import Teams as TeamsRawClient  # noqa: F401
 from auth0.teams.core.logging import LogConfig, Logger
-from auth0.teams.token_provider import AsyncM2MTokenProvider, M2MTokenProvider
+
+# EA: client credentials are disabled; the release supports token auth only.
+# from auth0.teams.token_provider import AsyncM2MTokenProvider, M2MTokenProvider
 
 if typing.TYPE_CHECKING:
     from auth0.teams.environments.client import AsyncEnvironmentsClient, EnvironmentsClient
@@ -19,19 +21,20 @@ if typing.TYPE_CHECKING:
     from auth0.teams.tenants.client import AsyncTenantsClient, TenantsClient
 
 
-def _validate_credentials(
-    *,
-    token: typing.Optional[typing.Union[str, typing.Callable[[], str]]],
-    client_id: typing.Optional[str],
-    client_secret: typing.Optional[str],
-    tenant_domain: typing.Optional[str],
-) -> None:
-    has_token = token is not None
-    has_credentials = client_id is not None and client_secret is not None
-    if has_token == has_credentials:
-        raise ValueError("auth0: provide either 'token' or both 'client_id' and 'client_secret'")
-    if has_credentials and tenant_domain is None:
-        raise ValueError("auth0: 'tenant_domain' is required when using 'client_id'/'client_secret'")
+# EA: client credentials are disabled; the release supports token auth only.
+# def _validate_credentials(
+#     *,
+#     token: typing.Optional[typing.Union[str, typing.Callable[[], str]]],
+#     client_id: typing.Optional[str],
+#     client_secret: typing.Optional[str],
+#     tenant_domain: typing.Optional[str],
+# ) -> None:
+#     has_token = token is not None
+#     has_credentials = client_id is not None and client_secret is not None
+#     if has_token == has_credentials:
+#         raise ValueError("auth0: provide either 'token' or both 'client_id' and 'client_secret'")
+#     if has_credentials and tenant_domain is None:
+#         raise ValueError("auth0: 'tenant_domain' is required when using 'client_id'/'client_secret'")
 
 
 def _is_loopback_host(hostname: str) -> bool:
@@ -59,25 +62,33 @@ def _require_non_prod_domain(param_name: str, url: str) -> None:
         )
 
 
-def _derive_urls(
-    team_slug: str,
-    tenant_domain: typing.Optional[str],
-    *,
-    base_url: typing.Optional[str],
-    audience: typing.Optional[str],
-) -> typing.Tuple[str, typing.Optional[str], str]:
+def _derive_base_url(team_slug: str, *, base_url: typing.Optional[str]) -> str:
     if base_url is not None:
         _require_non_prod_domain("base_url", base_url)
-        resolved_base_url = base_url
-    else:
-        resolved_base_url = f"https://{team_slug}.teams.auth0.com"
-    token_url = f"https://{tenant_domain}/oauth/token" if tenant_domain is not None else None
-    if audience is not None:
-        _require_non_prod_domain("audience", audience)
-        resolved_audience = audience
-    else:
-        resolved_audience = f"https://{team_slug}.teams.auth0.com/api/"
-    return resolved_base_url, token_url, resolved_audience
+        return base_url
+    return f"https://{team_slug}.teams.auth0.com"
+
+
+# EA: client credentials are disabled; the release supports token auth only.
+# def _derive_urls(
+#     team_slug: str,
+#     tenant_domain: typing.Optional[str],
+#     *,
+#     base_url: typing.Optional[str],
+#     audience: typing.Optional[str],
+# ) -> typing.Tuple[str, typing.Optional[str], str]:
+#     if base_url is not None:
+#         _require_non_prod_domain("base_url", base_url)
+#         resolved_base_url = base_url
+#     else:
+#         resolved_base_url = f"https://{team_slug}.teams.auth0.com"
+#     token_url = f"https://{tenant_domain}/oauth/token" if tenant_domain is not None else None
+#     if audience is not None:
+#         _require_non_prod_domain("audience", audience)
+#         resolved_audience = audience
+#     else:
+#         resolved_audience = f"https://{team_slug}.teams.auth0.com/api/"
+#     return resolved_base_url, token_url, resolved_audience
 
 
 def _merge_client_info(
@@ -92,51 +103,26 @@ def _merge_client_info(
 
 class Teams:
     """
-    Auth0 Teams API client with automatic token management.
+    Auth0 Teams API client.
 
-    Supports two authentication modes:
-
-    1. With an existing token (a static string or a callable that returns one)::
+    Authenticate with an existing token, either a static string or a callable
+    that returns one::
 
         client = Teams(
             team_slug="acme",
             token="YOUR_TOKEN",
         )
 
-    2. With client credentials (automatic token acquisition and refresh)::
-
-        client = Teams(
-            team_slug="acme",
-            tenant_domain="acme.us.auth0.com",
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
     Parameters
     ----------
     team_slug : str
-        Your Teams slug, used to derive the API base URL and audience.
-    tenant_domain : Optional[str]
-        Your Auth0 tenant domain (e.g. "acme.us.auth0.com"), used as the
-        OAuth token endpoint host for client-credentials authentication.
-        Required when using client_id/client_secret; not needed when a token
-        is provided directly.
-    token : Optional[Union[str, Callable[[], str]]]
-        A static bearer token or a callable that returns one. Required when
-        client credentials are not provided.
-    client_id : Optional[str]
-        Auth0 application client ID. Required together with client_secret for
-        automatic token acquisition.
-    client_secret : Optional[str]
-        Auth0 application client secret. Required together with client_id.
-    audience : Optional[str]
-        The API audience. Defaults to https://{team_slug}.teams.auth0.com/api/.
-        An override is only permitted for non-prod domains (must end with
-        "sus.auth0.com") and is intended for testing; raises ValueError otherwise.
+        Your Teams slug, used to derive the API base URL.
+    token : Union[str, Callable[[], str]]
+        A static bearer token or a callable that returns one.
     base_url : Optional[str]
-        Override the derived API base URL. Only permitted for non-prod domains
-        (must end with "sus.auth0.com") and is intended for testing; raises
-        ValueError otherwise.
+        Override the derived API base URL. Only permitted for loopback hosts or
+        non-prod domains (must end with "sus.auth0.com") and is intended for
+        testing; raises ValueError otherwise.
     headers : Optional[Dict[str, str]]
         Additional headers to send with every request.
     client_info : Optional[Dict[str, Any]]
@@ -156,20 +142,20 @@ class Teams:
     Raises
     ------
     ValueError
-        If neither token nor both client credentials are provided, or if
-        base_url/audience is overridden with a domain that isn't a non-prod
-        domain (must end with "sus.auth0.com").
+        If base_url is overridden with a domain that isn't a loopback host or
+        non-prod domain (must end with "sus.auth0.com").
     """
 
     def __init__(
         self,
         *,
         team_slug: str,
-        tenant_domain: typing.Optional[str] = None,
-        token: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
-        client_id: typing.Optional[str] = None,
-        client_secret: typing.Optional[str] = None,
-        audience: typing.Optional[str] = None,
+        token: typing.Union[str, typing.Callable[[], str]],
+        # EA: client credentials are disabled; the release supports token auth only.
+        # tenant_domain: typing.Optional[str] = None,
+        # client_id: typing.Optional[str] = None,
+        # client_secret: typing.Optional[str] = None,
+        # audience: typing.Optional[str] = None,
         base_url: typing.Optional[str] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         client_info: typing.Optional[typing.Dict[str, typing.Any]] = None,
@@ -178,21 +164,22 @@ class Teams:
         httpx_client: typing.Optional[httpx.Client] = None,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
     ) -> None:
-        _validate_credentials(
-            token=token, client_id=client_id, client_secret=client_secret, tenant_domain=tenant_domain
-        )
-        resolved_base_url, token_url, resolved_audience = _derive_urls(
-            team_slug, tenant_domain, base_url=base_url, audience=audience
-        )
-        if token is None:
-            token = M2MTokenProvider(
-                token_url=token_url,  # type: ignore[arg-type]
-                client_id=client_id,  # type: ignore[arg-type]
-                client_secret=client_secret,  # type: ignore[arg-type]
-                audience=resolved_audience,
-            )
+        # EA: client credentials are disabled; the release supports token auth only.
+        # _validate_credentials(
+        #     token=token, client_id=client_id, client_secret=client_secret, tenant_domain=tenant_domain
+        # )
+        # resolved_base_url, token_url, resolved_audience = _derive_urls(
+        #     team_slug, tenant_domain, base_url=base_url, audience=audience
+        # )
+        # if token is None:
+        #     token = M2MTokenProvider(
+        #         token_url=token_url,  # type: ignore[arg-type]
+        #         client_id=client_id,  # type: ignore[arg-type]
+        #         client_secret=client_secret,  # type: ignore[arg-type]
+        #         audience=resolved_audience,
+        #     )
         self._api = TeamsRawClient(
-            base_url=resolved_base_url,
+            base_url=_derive_base_url(team_slug, base_url=base_url),
             token=token,
             headers=_merge_client_info(headers, client_info),
             timeout=timeout,
@@ -216,20 +203,21 @@ class Teams:
 
 class AsyncTeams:
     """
-    Async Auth0 Teams API client with automatic token management.
+    Async Auth0 Teams API client.
 
-    See :class:`Teams` for the authentication modes and parameters.
+    See :class:`Teams` for the authentication method and parameters.
     """
 
     def __init__(
         self,
         *,
         team_slug: str,
-        tenant_domain: typing.Optional[str] = None,
-        token: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
-        client_id: typing.Optional[str] = None,
-        client_secret: typing.Optional[str] = None,
-        audience: typing.Optional[str] = None,
+        token: typing.Union[str, typing.Callable[[], str]],
+        # EA: client credentials are disabled; the release supports token auth only.
+        # tenant_domain: typing.Optional[str] = None,
+        # client_id: typing.Optional[str] = None,
+        # client_secret: typing.Optional[str] = None,
+        # audience: typing.Optional[str] = None,
         base_url: typing.Optional[str] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         client_info: typing.Optional[typing.Dict[str, typing.Any]] = None,
@@ -238,39 +226,38 @@ class AsyncTeams:
         httpx_client: typing.Optional[httpx.AsyncClient] = None,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
     ) -> None:
-        _validate_credentials(
-            token=token, client_id=client_id, client_secret=client_secret, tenant_domain=tenant_domain
+        # EA: client credentials are disabled; the release supports token auth only.
+        # _validate_credentials(
+        #     token=token, client_id=client_id, client_secret=client_secret, tenant_domain=tenant_domain
+        # )
+        # resolved_base_url, token_url, resolved_audience = _derive_urls(
+        #     team_slug, tenant_domain, base_url=base_url, audience=audience
+        # )
+        # if token is None:
+        #     self._api = AsyncTeamsRawClient(
+        #         base_url=resolved_base_url,
+        #         token="",
+        #         async_token=AsyncM2MTokenProvider(
+        #             token_url=token_url,  # type: ignore[arg-type]
+        #             client_id=client_id,  # type: ignore[arg-type]
+        #             client_secret=client_secret,  # type: ignore[arg-type]
+        #             audience=resolved_audience,
+        #         ),
+        #         headers=resolved_headers,
+        #         timeout=timeout,
+        #         max_retries=max_retries,
+        #         httpx_client=httpx_client,
+        #         logging=logging,
+        #     )
+        self._api = AsyncTeamsRawClient(
+            base_url=_derive_base_url(team_slug, base_url=base_url),
+            token=token,
+            headers=_merge_client_info(headers, client_info),
+            timeout=timeout,
+            max_retries=max_retries,
+            httpx_client=httpx_client,
+            logging=logging,
         )
-        resolved_base_url, token_url, resolved_audience = _derive_urls(
-            team_slug, tenant_domain, base_url=base_url, audience=audience
-        )
-        resolved_headers = _merge_client_info(headers, client_info)
-        if token is None:
-            self._api = AsyncTeamsRawClient(
-                base_url=resolved_base_url,
-                token="",
-                async_token=AsyncM2MTokenProvider(
-                    token_url=token_url,  # type: ignore[arg-type]
-                    client_id=client_id,  # type: ignore[arg-type]
-                    client_secret=client_secret,  # type: ignore[arg-type]
-                    audience=resolved_audience,
-                ),
-                headers=resolved_headers,
-                timeout=timeout,
-                max_retries=max_retries,
-                httpx_client=httpx_client,
-                logging=logging,
-            )
-        else:
-            self._api = AsyncTeamsRawClient(
-                base_url=resolved_base_url,
-                token=token,
-                headers=resolved_headers,
-                timeout=timeout,
-                max_retries=max_retries,
-                httpx_client=httpx_client,
-                logging=logging,
-            )
 
     @property
     def members(self) -> AsyncMembersClient:

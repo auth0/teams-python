@@ -56,11 +56,12 @@ if typing.TYPE_CHECKING:
     from ._default_clients import DefaultAioHttpClient, DefaultAsyncHttpxClient
     from ._wrapper import AsyncTeams, AsyncTeamsRawClient, Teams, TeamsRawClient
     from .environment import TeamsEnvironment
-    from .token_provider import AsyncM2MTokenProvider, M2MTokenProvider
+
+    # from .token_provider import AsyncM2MTokenProvider, M2MTokenProvider
     from .version import __version__
 _dynamic_imports: typing.Dict[str, str] = {
     "AdminEmail": ".types",
-    "AsyncM2MTokenProvider": ".token_provider",
+    # "AsyncM2MTokenProvider": ".token_provider",
     "AsyncTeams": "._wrapper",
     "AsyncTeamsRawClient": "._wrapper",
     "BadRequestError": ".errors",
@@ -84,7 +85,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListMembersTenantsResponseContent": ".types",
     "ListTenantsMembersResponseContent": ".types",
     "ListTenantsResponseContent": ".types",
-    "M2MTokenProvider": ".token_provider",
+    # "M2MTokenProvider": ".token_provider",
     "ManagementClient": ".types",
     "MemberTenantItem": ".types",
     "Next": ".types",
@@ -140,7 +141,7 @@ def __dir__():
 
 __all__ = [
     "AdminEmail",
-    "AsyncM2MTokenProvider",
+    # "AsyncM2MTokenProvider",
     "AsyncTeams",
     "AsyncTeamsRawClient",
     "BadRequestError",
@@ -164,7 +165,7 @@ __all__ = [
     "ListMembersTenantsResponseContent",
     "ListTenantsMembersResponseContent",
     "ListTenantsResponseContent",
-    "M2MTokenProvider",
+    # "M2MTokenProvider",
     "ManagementClient",
     "MemberTenantItem",
     "Next",

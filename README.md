@@ -33,18 +33,19 @@ pip install auth0-teams-python
 
 ### Configure the SDK
 
-The client supports two authentication modes. With an existing token (a static string,
-or a callable that returns one from your own auth flow):
+Pass an existing token, either a static string or a callable that returns one from your
+own auth flow:
 
 ```python
 from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 ```
+
+<!-- EA: client credentials are disabled; the release supports token auth only.
 
 For backend scripts or admin tooling, pass client credentials and the SDK acquires and
 refreshes the token for you via the OAuth 2.0 client credentials grant:
@@ -60,15 +61,17 @@ client = Teams(
 )
 ```
 
+-->
+
 Then call the API:
 
 ```python
 client.members.list(take=10)
 ```
 
-The API base URL and audience are derived from `team_slug`
-(`https://{team_slug}.teams.auth0.com`). Override either with the `base_url` or
-`audience` parameters when needed.
+The API base URL is derived from `team_slug`
+(`https://{team_slug}.teams.auth0.com`). Override it with the `base_url` parameter
+when needed.
 
 ## Async Client
 
@@ -81,7 +84,6 @@ from auth0.teams import AsyncTeams
 
 client = AsyncTeams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 
@@ -117,7 +119,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 
@@ -197,7 +198,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     headers={"X-Custom-Header": "custom value"},
 )
@@ -212,7 +212,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     logging={"level": "debug"},
 )
@@ -231,7 +230,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     client_info={"name": "my-wrapper", "version": "1.0.0"},
 )
