@@ -4,11 +4,11 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .team_member_role_enum import TeamMemberRoleEnum
+from .team_member_role_response_enum import TeamMemberRoleResponseEnum
 
 
 class TeamMember(UniversalBaseModel):
-    id: str = pydantic.Field()
+    member_id: str = pydantic.Field()
     """
     The unique ID of the team member.
     """
@@ -38,7 +38,7 @@ class TeamMember(UniversalBaseModel):
     The email of the team member.
     """
 
-    role: TeamMemberRoleEnum
+    role: TeamMemberRoleResponseEnum
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

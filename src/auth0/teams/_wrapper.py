@@ -14,7 +14,6 @@ from auth0.teams.core.logging import LogConfig, Logger
 from auth0.teams.token_provider import AsyncM2MTokenProvider, M2MTokenProvider
 
 if typing.TYPE_CHECKING:
-    from auth0.teams.activity.client import ActivityClient, AsyncActivityClient
     from auth0.teams.environments.client import AsyncEnvironmentsClient, EnvironmentsClient
     from auth0.teams.members.client import AsyncMembersClient, MembersClient
     from auth0.teams.tenants.client import AsyncTenantsClient, TenantsClient
@@ -214,10 +213,6 @@ class Teams:
     def environments(self) -> EnvironmentsClient:
         return self._api.environments
 
-    @property
-    def activity(self) -> ActivityClient:
-        return self._api.activity
-
 
 class AsyncTeams:
     """
@@ -288,7 +283,3 @@ class AsyncTeams:
     @property
     def environments(self) -> AsyncEnvironmentsClient:
         return self._api.environments
-
-    @property
-    def activity(self) -> AsyncActivityClient:
-        return self._api.activity

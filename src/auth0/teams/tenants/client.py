@@ -14,6 +14,7 @@ from ..types.get_tenants_response_content import GetTenantsResponseContent
 from ..types.list_tenants_response_content import ListTenantsResponseContent
 from ..types.tenant_id import TenantId
 from ..types.tenant_item import TenantItem
+from ..types.tenant_name_prefix import TenantNamePrefix
 from .raw_client import AsyncRawTenantsClient, RawTenantsClient
 
 if typing.TYPE_CHECKING:
@@ -48,6 +49,7 @@ class TenantsClient:
         environment: typing.Optional[str] = None,
         environment_tag: typing.Optional[EnvironmentTypeEnum] = None,
         locality: typing.Optional[str] = None,
+        tenant_name: typing.Optional[TenantNamePrefix] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[TenantItem, ListTenantsResponseContent]:
         """
@@ -73,6 +75,9 @@ class TenantsClient:
         locality : typing.Optional[str]
             Filter tenants by locality. For public cloud tenants, matches locality (e.g., 'us', 'eu'). For private cloud tenants, matches the space's primary locality (e.g., 'virginia', 'frankfurt').
 
+        tenant_name : typing.Optional[TenantNamePrefix]
+            Filter tenants by name prefix (case-sensitive).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -95,6 +100,7 @@ class TenantsClient:
             environment="US-3",
             environment_tag="development",
             locality="us",
+            tenant_name="acme-development-tenant",
         )
         for item in response:
             yield item
@@ -109,6 +115,7 @@ class TenantsClient:
             environment=environment,
             environment_tag=environment_tag,
             locality=locality,
+            tenant_name=tenant_name,
             request_options=request_options,
         )
 
@@ -174,7 +181,7 @@ class TenantsClient:
             token="YOUR_TOKEN",
         )
         client.tenants.get(
-            tenant_id="tenantId",
+            tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
         )
         """
         _response = self._raw_client.get(tenant_id, request_options=request_options)
@@ -182,7 +189,7 @@ class TenantsClient:
 
     def delete(self, tenant_id: TenantId, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
-        Delete a tenant from the current team
+        Delete a tenant from the current team. Tenants tagged as Production cannot be deleted through this API. To protect a tenant from accidental deletion, tag it as Production via Tenant Settings. [Link](https://auth0.com/docs/get-started/tenant-settings#environment-tag).
 
         Parameters
         ----------
@@ -204,7 +211,7 @@ class TenantsClient:
             token="YOUR_TOKEN",
         )
         client.tenants.delete(
-            tenant_id="tenantId",
+            tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
         )
         """
         _response = self._raw_client.delete(tenant_id, request_options=request_options)
@@ -245,6 +252,7 @@ class AsyncTenantsClient:
         environment: typing.Optional[str] = None,
         environment_tag: typing.Optional[EnvironmentTypeEnum] = None,
         locality: typing.Optional[str] = None,
+        tenant_name: typing.Optional[TenantNamePrefix] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[TenantItem, ListTenantsResponseContent]:
         """
@@ -269,6 +277,9 @@ class AsyncTenantsClient:
 
         locality : typing.Optional[str]
             Filter tenants by locality. For public cloud tenants, matches locality (e.g., 'us', 'eu'). For private cloud tenants, matches the space's primary locality (e.g., 'virginia', 'frankfurt').
+
+        tenant_name : typing.Optional[TenantNamePrefix]
+            Filter tenants by name prefix (case-sensitive).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -297,6 +308,7 @@ class AsyncTenantsClient:
                 environment="US-3",
                 environment_tag="development",
                 locality="us",
+                tenant_name="acme-development-tenant",
             )
             async for item in response:
                 yield item
@@ -315,6 +327,7 @@ class AsyncTenantsClient:
             environment=environment,
             environment_tag=environment_tag,
             locality=locality,
+            tenant_name=tenant_name,
             request_options=request_options,
         )
 
@@ -393,7 +406,7 @@ class AsyncTenantsClient:
 
         async def main() -> None:
             await client.tenants.get(
-                tenant_id="tenantId",
+                tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
             )
 
 
@@ -404,7 +417,7 @@ class AsyncTenantsClient:
 
     async def delete(self, tenant_id: TenantId, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
-        Delete a tenant from the current team
+        Delete a tenant from the current team. Tenants tagged as Production cannot be deleted through this API. To protect a tenant from accidental deletion, tag it as Production via Tenant Settings. [Link](https://auth0.com/docs/get-started/tenant-settings#environment-tag).
 
         Parameters
         ----------
@@ -431,7 +444,7 @@ class AsyncTenantsClient:
 
         async def main() -> None:
             await client.tenants.delete(
-                tenant_id="tenantId",
+                tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
             )
 
 

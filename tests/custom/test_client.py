@@ -8,7 +8,6 @@ def test_client_construction_with_static_token() -> None:
     assert client.tenants is not None
     assert client.members is not None
     assert client.environments is not None
-    assert client.activity is not None
 
 
 def test_client_validates_at_construction() -> None:

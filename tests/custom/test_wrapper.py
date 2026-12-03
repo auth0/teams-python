@@ -5,7 +5,6 @@ import httpx
 import pytest
 
 from auth0.teams import AsyncTeams, Teams
-from auth0.teams.activity.client import ActivityClient, AsyncActivityClient
 from auth0.teams.environments.client import AsyncEnvironmentsClient, EnvironmentsClient
 from auth0.teams.members.client import AsyncMembersClient, MembersClient
 from auth0.teams.tenants.client import AsyncTenantsClient, TenantsClient
@@ -17,7 +16,6 @@ def test_teams_static_token_constructs() -> None:
     assert isinstance(client.members, MembersClient)
     assert isinstance(client.tenants, TenantsClient)
     assert isinstance(client.environments, EnvironmentsClient)
-    assert isinstance(client.activity, ActivityClient)
 
 
 def test_teams_callable_token_constructs() -> None:
@@ -195,7 +193,6 @@ def test_async_teams_static_token_constructs() -> None:
     assert isinstance(client.members, AsyncMembersClient)
     assert isinstance(client.tenants, AsyncTenantsClient)
     assert isinstance(client.environments, AsyncEnvironmentsClient)
-    assert isinstance(client.activity, AsyncActivityClient)
 
 
 def test_async_teams_client_credentials_builds_async_provider() -> None:

@@ -4,11 +4,11 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .environment import Environment
+from .host_environment import HostEnvironment
 
 
 class ListEnvironmentsResponseContent(UniversalBaseModel):
-    environments: typing.List[Environment] = pydantic.Field()
+    environments: typing.List[HostEnvironment] = pydantic.Field()
     """
     List of environments associated with the Team where tenants exist.
     """

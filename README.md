@@ -23,7 +23,7 @@
 
 This library supports the following tooling versions:
 
-- Python >= 3.10
+- Python >= 3.11
 
 ### Installation
 
@@ -63,22 +63,7 @@ client = Teams(
 Then call the API:
 
 ```python
-client.members.invite(
-    email="jane.smith@company.com",
-    role="teams_contributor",
-    tenant_ids=[
-        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd"
-    ],
-    tenant_roles=[
-        "owner",
-        "editor-users"
-    ],
-    client_ids=[
-        "client_123",
-        "client_456"
-    ],
-)
+client.members.list(take=10)
 ```
 
 The API base URL and audience are derived from `team_slug`
@@ -102,22 +87,7 @@ client = AsyncTeams(
 
 
 async def main() -> None:
-    await client.members.invite(
-        email="jane.smith@company.com",
-        role="teams_contributor",
-        tenant_ids=[
-            "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-            "b1c9e21e-1234-4ad6-b3d0-352c6236abcd"
-        ],
-        tenant_roles=[
-            "owner",
-            "editor-users"
-        ],
-        client_ids=[
-            "client_123",
-            "client_456"
-        ],
-    )
+    await client.members.list(take=10)
 
 
 asyncio.run(main())
@@ -132,7 +102,7 @@ will be thrown.
 from auth0.teams.core.api_error import ApiError
 
 try:
-    client.members.invite(...)
+    client.members.list(...)
 except ApiError as e:
     print(e.status_code)
     print(e.body)
@@ -177,7 +147,7 @@ The `.with_raw_response` property returns a "raw" client that can be used to acc
 from auth0.teams import Teams
 
 client = Teams(...)
-response = client.members.with_raw_response.invite(...)
+response = client.members.with_raw_response.list(...)
 print(response.headers)  # access the response headers
 print(response.status_code)  # access the response status code
 print(response.data)  # access the underlying object
@@ -198,7 +168,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `max_retries` request option to configure this behavior.
 
 ```python
-client.members.invite(..., request_options={
+client.members.list(..., request_options={
     "max_retries": 1
 })
 ```
@@ -213,7 +183,7 @@ from auth0.teams import Teams
 client = Teams(..., timeout=20.0)
 
 # Override timeout for a specific method
-client.members.invite(..., request_options={
+client.members.list(..., request_options={
     "timeout_in_seconds": 1
 })
 ```

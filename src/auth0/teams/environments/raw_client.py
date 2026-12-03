@@ -12,8 +12,10 @@ from ..core.request_options import RequestOptions
 from ..errors.forbidden_error import ForbiddenError
 from ..errors.internal_server_error import InternalServerError
 from ..errors.not_found_error import NotFoundError
+from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
+from ..types.error_response import ErrorResponse
 from ..types.list_environments_response_content import ListEnvironmentsResponseContent
 from pydantic import ValidationError
 
@@ -26,7 +28,7 @@ class RawEnvironmentsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[ListEnvironmentsResponseContent]:
         """
-        This endpoint provide a list of environments associated with the Team where tenants exist.
+        This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3', 'acme-dev') where tenants associated with the team exist. These identifiers are intended only for use with the /api/v1/members/{member_id}/tenants/{environment} endpoint to list a team member's tenant access, and are not valid for other environment inputs such as the environment filter on /api/v1/tenants.
 
         Parameters
         ----------
@@ -39,7 +41,7 @@ class RawEnvironmentsClient:
             Environment list retrieved successfully
         """
         _response = self._client_wrapper.httpx_client.request(
-            "api/environments",
+            "api/v1/environments",
             method="GET",
             request_options=request_options,
         )
@@ -57,9 +59,9 @@ class RawEnvironmentsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -68,9 +70,9 @@ class RawEnvironmentsClient:
                 raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -79,9 +81,9 @@ class RawEnvironmentsClient:
                 raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -90,9 +92,9 @@ class RawEnvironmentsClient:
                 raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -101,9 +103,20 @@ class RawEnvironmentsClient:
                 raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -126,7 +139,7 @@ class AsyncRawEnvironmentsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[ListEnvironmentsResponseContent]:
         """
-        This endpoint provide a list of environments associated with the Team where tenants exist.
+        This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3', 'acme-dev') where tenants associated with the team exist. These identifiers are intended only for use with the /api/v1/members/{member_id}/tenants/{environment} endpoint to list a team member's tenant access, and are not valid for other environment inputs such as the environment filter on /api/v1/tenants.
 
         Parameters
         ----------
@@ -139,7 +152,7 @@ class AsyncRawEnvironmentsClient:
             Environment list retrieved successfully
         """
         _response = await self._client_wrapper.httpx_client.request(
-            "api/environments",
+            "api/v1/environments",
             method="GET",
             request_options=request_options,
         )
@@ -157,9 +170,9 @@ class AsyncRawEnvironmentsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -168,9 +181,9 @@ class AsyncRawEnvironmentsClient:
                 raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -179,9 +192,9 @@ class AsyncRawEnvironmentsClient:
                 raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -190,9 +203,9 @@ class AsyncRawEnvironmentsClient:
                 raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -201,9 +214,20 @@ class AsyncRawEnvironmentsClient:
                 raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

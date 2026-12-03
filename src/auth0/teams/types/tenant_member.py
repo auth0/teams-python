@@ -8,7 +8,7 @@ from .tenant_member_role_enum import TenantMemberRoleEnum
 
 
 class TenantMember(UniversalBaseModel):
-    id: str = pydantic.Field()
+    member_id: str = pydantic.Field()
     """
     Unique ID of the tenant member
     """
