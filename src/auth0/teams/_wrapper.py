@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import ipaddress
+import re
 import typing
 import urllib.parse
 from json import dumps
@@ -37,6 +38,15 @@ if typing.TYPE_CHECKING:
 #         raise ValueError("auth0: 'tenant_domain' is required when using 'client_id'/'client_secret'")
 
 
+def _validate_token(token: object) -> None:
+    if isinstance(token, str):
+        valid = bool(token.strip())
+    else:
+        valid = callable(token)
+    if not valid:
+        raise ValueError("auth0: 'token' must be a non-empty string or a callable that returns one")
+
+
 def _is_loopback_host(hostname: str) -> bool:
     if hostname == "localhost":
         return True
@@ -62,10 +72,22 @@ def _require_non_prod_domain(param_name: str, url: str) -> None:
         )
 
 
+_TEAM_SLUG_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
+
+
+def _validate_team_slug(team_slug: object) -> None:
+    if not isinstance(team_slug, str) or _TEAM_SLUG_PATTERN.fullmatch(team_slug) is None:
+        raise ValueError(
+            f"auth0: 'team_slug' must be a single DNS label (letters, digits and hyphens, "
+            f"not starting or ending with a hyphen, at most 63 characters); got {team_slug!r}"
+        )
+
+
 def _derive_base_url(team_slug: str, *, base_url: typing.Optional[str]) -> str:
     if base_url is not None:
         _require_non_prod_domain("base_url", base_url)
         return base_url
+    _validate_team_slug(team_slug)
     return f"https://{team_slug}.teams.auth0.com"
 
 
@@ -142,7 +164,9 @@ class Teams:
     Raises
     ------
     ValueError
-        If base_url is overridden with a domain that isn't a loopback host or
+        If token is None, an empty string, or neither a string nor a callable.
+        Also raised if base_url is not overridden and team_slug is not a single DNS label.
+        Also raised if base_url is overridden with a domain that isn't a loopback host or
         non-prod domain (must end with "sus.auth0.com").
     """
 
@@ -178,6 +202,7 @@ class Teams:
         #         client_secret=client_secret,  # type: ignore[arg-type]
         #         audience=resolved_audience,
         #     )
+        _validate_token(token)
         self._api = TeamsRawClient(
             base_url=_derive_base_url(team_slug, base_url=base_url),
             token=token,
@@ -243,12 +268,13 @@ class AsyncTeams:
         #             client_secret=client_secret,  # type: ignore[arg-type]
         #             audience=resolved_audience,
         #         ),
-        #         headers=resolved_headers,
+        #         headers=_merge_client_info(headers, client_info),
         #         timeout=timeout,
         #         max_retries=max_retries,
         #         httpx_client=httpx_client,
         #         logging=logging,
         #     )
+        _validate_token(token)
         self._api = AsyncTeamsRawClient(
             base_url=_derive_base_url(team_slug, base_url=base_url),
             token=token,

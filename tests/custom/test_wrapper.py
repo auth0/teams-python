@@ -9,6 +9,9 @@ from auth0.teams.environments.client import AsyncEnvironmentsClient, Environment
 from auth0.teams.members.client import AsyncMembersClient, MembersClient
 from auth0.teams.tenants.client import AsyncTenantsClient, TenantsClient
 
+# EA: client credentials are disabled; the release supports token auth only.
+# from auth0.teams.token_provider import AsyncM2MTokenProvider, M2MTokenProvider
+
 
 def test_teams_static_token_constructs() -> None:
     client = Teams(team_slug="acme", token="tok")
@@ -39,6 +42,40 @@ def test_teams_callable_token_constructs() -> None:
 def test_teams_missing_token_raises() -> None:
     with pytest.raises(TypeError, match="token"):
         Teams(team_slug="acme")  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize(
+    "team_slug",
+    [
+        "",
+        "evil.example/",
+        "evil.example#",
+        "evil.example?x=",
+        "evil.example",
+        "a b",
+        "-acme",
+        "acme-",
+        "a" * 64,
+        "acme@evil",
+    ],
+)
+def test_teams_invalid_team_slug_raises(team_slug: str) -> None:
+    with pytest.raises(ValueError, match="'team_slug' must be a single DNS label"):
+        Teams(team_slug=team_slug, token="tok")
+    with pytest.raises(ValueError, match="'team_slug' must be a single DNS label"):
+        AsyncTeams(team_slug=team_slug, token="tok")
+
+
+@pytest.mark.parametrize("team_slug", ["acme", "Acme", "a", "acme-2", "a" * 63])
+def test_teams_valid_team_slug_constructs(team_slug: str) -> None:
+    Teams(team_slug=team_slug, token="tok")
+    AsyncTeams(team_slug=team_slug, token="tok")
+
+
+@pytest.mark.parametrize("token", [None, "", "   ", 123])
+def test_teams_invalid_token_raises(token: object) -> None:
+    with pytest.raises(ValueError, match="'token' must be a non-empty string or a callable"):
+        Teams(team_slug="acme", token=token)  # type: ignore[arg-type]
 
 
 # EA: client credentials are disabled; the release supports token auth only.
@@ -212,6 +249,12 @@ def test_async_teams_static_token_constructs() -> None:
 def test_async_teams_missing_token_raises() -> None:
     with pytest.raises(TypeError, match="token"):
         AsyncTeams(team_slug="acme")  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize("token", [None, "", "   ", 123])
+def test_async_teams_invalid_token_raises(token: object) -> None:
+    with pytest.raises(ValueError, match="'token' must be a non-empty string or a callable"):
+        AsyncTeams(team_slug="acme", token=token)  # type: ignore[arg-type]
 
 
 def test_teams_imported_from_package() -> None:
