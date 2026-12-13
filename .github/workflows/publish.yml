@@ -11,17 +11,62 @@ permissions:
 
 jobs:
   rl-scanner:
-    uses: ./.github/workflows/rl-scanner.yml
-    with:
-      python-version: "3.11"
-      artifact-name: "auth0-teams-python.tgz"
-    secrets:
-      RLSECURE_LICENSE: ${{ secrets.RLSECURE_LICENSE }}
-      RLSECURE_SITE_KEY: ${{ secrets.RLSECURE_SITE_KEY }}
-      SIGNAL_HANDLER_TOKEN: ${{ secrets.SIGNAL_HANDLER_TOKEN }}
-      PRODSEC_TOOLS_USER: ${{ secrets.PRODSEC_TOOLS_USER }}
-      PRODSEC_TOOLS_TOKEN: ${{ secrets.PRODSEC_TOOLS_TOKEN }}
-      PRODSEC_TOOLS_ARN: ${{ secrets.PRODSEC_TOOLS_ARN }}
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required to assume the ProdSec AWS role (OIDC)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Build artifact
+        env:
+          # Recent pipx refuses to reuse the group-writable poetry venv under /opt/pipx on the runner image,
+          # so install into a directory owned by this job instead (same fix as test.yml, #14).
+          PIPX_HOME: ${{ runner.temp }}/pipx
+          PIPX_BIN_DIR: ${{ runner.temp }}/pipx/bin
+        run: |
+          pip install --user --upgrade pip
+          pip install --user pipx
+          pipx ensurepath
+          pipx install poetry
+          echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
+          export PATH="$PIPX_BIN_DIR:$PATH"
+          poetry config virtualenvs.in-project true
+          poetry install --with dev
+          poetry build
+          tar -czvf auth0-teams-python.tgz *
+
+      - name: Get version
+        id: get_version
+        uses: ./.github/actions/get-version
+
+      # Centrally maintained scanner. Pinned to a commit SHA (devsecops-tooling main at time of writing)
+      # rather than @main so a change upstream cannot alter what runs with these secrets unreviewed.
+      - name: Run RL Scanner
+        uses: auth0/devsecops-tooling/.github/actions/rl-scan@e29f26478db18ff0bcbe4bc447a8fbd54fbeec9e # main
+        with:
+          artifact-name: "auth0-teams-python"
+          artifact-path: "${{ github.workspace }}/auth0-teams-python.tgz"
+          version: ${{ steps.get_version.outputs.version }}
+          RLSECURE_LICENSE: ${{ secrets.RLSECURE_LICENSE }}
+          RLSECURE_SITE_KEY: ${{ secrets.RLSECURE_SITE_KEY }}
+          SIGNAL_HANDLER_TOKEN: ${{ secrets.SIGNAL_HANDLER_TOKEN }}
+          SIGNAL_HANDLER_DOMAIN: ${{ secrets.SIGNAL_HANDLER_DOMAIN }}
+          PRODSEC_TOOLS_ARN: ${{ secrets.PRODSEC_TOOLS_ARN }}
+          PRODSEC_TOOLS_USER: ${{ secrets.PRODSEC_TOOLS_USER }}
+          PRODSEC_TOOLS_TOKEN: ${{ secrets.PRODSEC_TOOLS_TOKEN }}
+          PRODSEC_PYTHON_TOOLS_REPO: ${{ secrets.PRODSEC_PYTHON_TOOLS_REPO }}
+
   publish-pypi:
     needs: rl-scanner
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/'))
@@ -40,6 +85,19 @@ jobs:
       - id: get_version
         uses: ./.github/actions/get-version
 
+      # Fail closed before any tag or release is created if the package version that `poetry build`
+      # will publish differs from the .version file the tag is derived from. This SDK uses a static
+      # version in pyproject.toml (no dynamic versioning), and .shiprc only bumps .version.
+      - name: Verify .version matches pyproject.toml
+        env:
+          RELEASE_VERSION: ${{ steps.get_version.outputs.version }}
+        run: |
+          PACKAGE_VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["poetry"]["version"])')
+          if [ "${PACKAGE_VERSION}" != "${RELEASE_VERSION}" ]; then
+            echo "::error::.version (${RELEASE_VERSION}) does not match pyproject.toml (${PACKAGE_VERSION}). Aborting before tagging."
+            exit 1
+          fi
+
       # Get the prerelease flag from the version string
       - id: get_prerelease
         uses: ./.github/actions/get-prerelease
@@ -55,7 +113,32 @@ jobs:
           repo_owner: ${{ github.repository_owner }}
           repo_name: ${{ github.event.repository.name }}
 
-      # Create a release for the tag
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      # Only poetry itself is installed. Project and dev dependencies are deliberately not installed here:
+      # `poetry build` does not need them, and this job holds the OIDC token used to publish to PyPI,
+      # so it should not execute third-party dependency code.
+      - name: Configure poetry
+        env:
+          # Recent pipx refuses to reuse the group-writable poetry venv under /opt/pipx on the runner image,
+          # so install into a directory owned by this job instead (same fix as test.yml, #14).
+          PIPX_HOME: ${{ runner.temp }}/pipx
+          PIPX_BIN_DIR: ${{ runner.temp }}/pipx/bin
+        run: |
+          pip install --user --upgrade pip
+          pip install --user pipx
+          pipx ensurepath
+          pipx install poetry
+          echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
+
+      - name: Build release
+        run: |
+          poetry build
+
+      # Create the tag and GitHub release only after the build succeeded, and before publishing to PyPI.
       - uses: ./.github/actions/release-create
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -64,24 +147,6 @@ jobs:
           tag: ${{ steps.get_version.outputs.version }}
           commit: ${{ github.sha }}
           prerelease: ${{ steps.get_prerelease.outputs.prerelease }}
-
-      - name: Configure Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: Configure dependencies
-        run: |
-          pip install --user --upgrade pip
-          pip install --user pipx
-          pipx ensurepath
-          pipx install poetry
-          poetry config virtualenvs.in-project true
-          poetry install --with dev
-
-      - name: Build release
-        run: |
-          poetry build
 
       - name: Publish release
         uses: pypa/gh-action-pypi-publish@release/v1
