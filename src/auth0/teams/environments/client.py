@@ -25,7 +25,7 @@ class EnvironmentsClient:
 
     def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ListEnvironmentsResponseContent:
         """
-        This endpoint provide a list of environments associated with the Team where tenants exist.
+        This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3', 'acme-dev') where tenants associated with the team exist. These identifiers are intended only for use with the /api/v1/members/{member_id}/tenants/{environment} endpoint to list a team member's tenant access, and are not valid for other environment inputs such as the environment filter on /api/v1/tenants.
 
         Parameters
         ----------
@@ -67,7 +67,7 @@ class AsyncEnvironmentsClient:
 
     async def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ListEnvironmentsResponseContent:
         """
-        This endpoint provide a list of environments associated with the Team where tenants exist.
+        This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3', 'acme-dev') where tenants associated with the team exist. These identifiers are intended only for use with the /api/v1/members/{member_id}/tenants/{environment} endpoint to list a team member's tenant access, and are not valid for other environment inputs such as the environment filter on /api/v1/tenants.
 
         Parameters
         ----------

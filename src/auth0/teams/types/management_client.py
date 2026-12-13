@@ -21,9 +21,9 @@ class ManagementClient(UniversalBaseModel):
     The id of the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services.
     """
 
-    client_secret: str = pydantic.Field()
+    client_secret: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The client secret the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services.
+    The client secret of the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services. This value is only returned when the tenant is created and cannot be retrieved later, so store it securely.
     """
 
     if IS_PYDANTIC_V2:

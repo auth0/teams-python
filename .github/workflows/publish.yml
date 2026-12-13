@@ -13,7 +13,7 @@ jobs:
   rl-scanner:
     uses: ./.github/workflows/rl-scanner.yml
     with:
-      python-version: "3.10"
+      python-version: "3.11"
       artifact-name: "auth0-teams-python.tgz"
     secrets:
       RLSECURE_LICENSE: ${{ secrets.RLSECURE_LICENSE }}
@@ -26,7 +26,7 @@ jobs:
     needs: rl-scanner
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/'))
     name: "PyPI"
-    runs-on: ubuntu-22.04-2cpu-8ram-75ssd
+    runs-on: ubuntu-latest
     environment: release
 
     steps:
@@ -68,7 +68,7 @@ jobs:
       - name: Configure Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
+          python-version: "3.11"
 
       - name: Configure dependencies
         run: |

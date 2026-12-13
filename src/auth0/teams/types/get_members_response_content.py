@@ -4,11 +4,11 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .team_member_role_enum import TeamMemberRoleEnum
+from .team_member_role_response_enum import TeamMemberRoleResponseEnum
 
 
 class GetMembersResponseContent(UniversalBaseModel):
-    id: str = pydantic.Field()
+    member_id: str = pydantic.Field()
     """
     Unique ID of the team member
     """
@@ -38,7 +38,7 @@ class GetMembersResponseContent(UniversalBaseModel):
     Email of the team member.
     """
 
-    role: TeamMemberRoleEnum = pydantic.Field()
+    role: TeamMemberRoleResponseEnum = pydantic.Field()
     """
     The team-level role.
     """

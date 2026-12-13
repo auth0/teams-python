@@ -4,17 +4,28 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .activity_log_entry import ActivityLogEntry
-from .next import Next
 
 
-class ListActivityResponseContent(UniversalBaseModel):
-    logs: typing.List[ActivityLogEntry] = pydantic.Field()
+class ErrorResponse(UniversalBaseModel):
+    status: int = pydantic.Field()
     """
-    List of activity log entries
+    The HTTP status code of the error.
     """
 
-    next: typing.Optional[Next] = None
+    type: str = pydantic.Field()
+    """
+    A machine-readable code identifying the error.
+    """
+
+    title: str = pydantic.Field()
+    """
+    A human-readable summary of the error.
+    """
+
+    details: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Additional information about the error, when available.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

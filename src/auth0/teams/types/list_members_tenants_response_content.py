@@ -4,15 +4,12 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .host_environment import HostEnvironment
 from .member_tenant_item import MemberTenantItem
 
 
 class ListMembersTenantsResponseContent(UniversalBaseModel):
-    environment: str = pydantic.Field()
-    """
-    The queried environment.
-    """
-
+    environment: HostEnvironment
     tenants: typing.List[MemberTenantItem] = pydantic.Field()
     """
     Member tenant access list

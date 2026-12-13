@@ -33,7 +33,6 @@ def build_public_client(test_id: str) -> Teams:
     test_headers = {"X-Test-Id": test_id}
     return Teams(
         team_slug="wiremock",
-        tenant_domain="wiremock.local",
         token="test_token",
         base_url=wiremock_base_url(),
         httpx_client=httpx.Client(headers=test_headers),

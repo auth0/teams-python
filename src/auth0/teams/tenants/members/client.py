@@ -64,7 +64,7 @@ class MembersClient:
             token="YOUR_TOKEN",
         )
         response = client.tenants.members.list(
-            tenant_id="tenantId",
+            tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
             take=1,
             from_="from",
         )
@@ -135,7 +135,7 @@ class AsyncMembersClient:
 
         async def main() -> None:
             response = await client.tenants.members.list(
-                tenant_id="tenantId",
+                tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
                 take=1,
                 from_="from",
             )

@@ -2,5 +2,5 @@
 
 TenantId = str
 """
-Unique identifier of the tenant
+The unique identifier of the tenant (UUID). This identifier is required for performing operations such as deleting the tenant. UUIDs ensure global uniqueness and are essential for managing tenant resources programmatically
 """

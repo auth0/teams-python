@@ -14,11 +14,12 @@ def test_tenants_list_() -> None:
         environment="US-3",
         environment_tag="development",
         locality="us",
+        tenant_name="acme-development-tenant",
     )
     verify_request_count(
         test_id,
         "GET",
-        "/api/tenants",
+        "/api/v1/tenants",
         {
             "take": "1",
             "from": "from",
@@ -26,6 +27,7 @@ def test_tenants_list_() -> None:
             "environment": "US-3",
             "environment_tag": "development",
             "locality": "us",
+            "tenant_name": "acme-development-tenant",
         },
         1,
     )
@@ -41,7 +43,7 @@ def test_tenants_create() -> None:
             locality="us",
         ),
     )
-    verify_request_count(test_id, "POST", "/api/tenants", None, 1)
+    verify_request_count(test_id, "POST", "/api/v1/tenants", None, 1)
 
 
 def test_tenants_get() -> None:
@@ -49,9 +51,9 @@ def test_tenants_get() -> None:
     test_id = "tenants.get.0"
     client = get_client(test_id)
     client.tenants.get(
-        tenant_id="tenantId",
+        tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
     )
-    verify_request_count(test_id, "GET", "/api/tenants/tenantId", None, 1)
+    verify_request_count(test_id, "GET", "/api/v1/tenants/538c9e21-e3d5-4ad6-b3d0-352c62369fb0", None, 1)
 
 
 def test_tenants_delete() -> None:
@@ -59,6 +61,6 @@ def test_tenants_delete() -> None:
     test_id = "tenants.delete.0"
     client = get_client(test_id)
     client.tenants.delete(
-        tenant_id="tenantId",
+        tenant_id="538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
     )
-    verify_request_count(test_id, "DELETE", "/api/tenants/tenantId", None, 1)
+    verify_request_count(test_id, "DELETE", "/api/v1/tenants/538c9e21-e3d5-4ad6-b3d0-352c62369fb0", None, 1)

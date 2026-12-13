@@ -2,7 +2,33 @@
 
 import typing
 
-from .private_cloud_response_content import PrivateCloudResponseContent
-from .public_cloud_response_content import PublicCloudResponseContent
+import pydantic
+from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .created_at import CreatedAt
+from .environment import Environment
+from .environment_type_enum import EnvironmentTypeEnum
+from .management_client import ManagementClient
+from .region import Region
+from .tenant_fqdn import TenantFqdn
+from .tenant_id import TenantId
+from .tenant_name import TenantName
 
-CreateTenantsResponseContent = typing.Union[PublicCloudResponseContent, PrivateCloudResponseContent]
+
+class CreateTenantsResponseContent(UniversalBaseModel):
+    tenant_id: TenantId
+    tenant_name: TenantName
+    domain: TenantFqdn
+    environment_tag: typing.Optional[EnvironmentTypeEnum] = None
+    locality: Region
+    environment: Environment
+    created_at: CreatedAt
+    management_client: ManagementClient
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow

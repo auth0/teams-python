@@ -6,4 +6,4 @@ def test_environments_list_() -> None:
     test_id = "environments.list_.0"
     client = get_client(test_id)
     client.environments.list()
-    verify_request_count(test_id, "GET", "/api/environments", None, 1)
+    verify_request_count(test_id, "GET", "/api/v1/environments", None, 1)

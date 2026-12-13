@@ -10,7 +10,6 @@ from .core.logging import LogConfig, Logger
 from .environment import TeamsEnvironment
 
 if typing.TYPE_CHECKING:
-    from .activity.client import ActivityClient, AsyncActivityClient
     from .environments.client import AsyncEnvironmentsClient, EnvironmentsClient
     from .members.client import AsyncMembersClient, MembersClient
     from .tenants.client import AsyncTenantsClient, TenantsClient
@@ -110,7 +109,6 @@ class Teams:
         self._members: typing.Optional[MembersClient] = None
         self._tenants: typing.Optional[TenantsClient] = None
         self._environments: typing.Optional[EnvironmentsClient] = None
-        self._activity: typing.Optional[ActivityClient] = None
 
     @property
     def members(self):
@@ -135,14 +133,6 @@ class Teams:
 
             self._environments = EnvironmentsClient(client_wrapper=self._client_wrapper)
         return self._environments
-
-    @property
-    def activity(self):
-        if self._activity is None:
-            from .activity.client import ActivityClient  # noqa: E402
-
-            self._activity = ActivityClient(client_wrapper=self._client_wrapper)
-        return self._activity
 
 
 def _make_default_async_client(
@@ -260,7 +250,6 @@ class AsyncTeams:
         self._members: typing.Optional[AsyncMembersClient] = None
         self._tenants: typing.Optional[AsyncTenantsClient] = None
         self._environments: typing.Optional[AsyncEnvironmentsClient] = None
-        self._activity: typing.Optional[AsyncActivityClient] = None
 
     @property
     def members(self):
@@ -285,14 +274,6 @@ class AsyncTeams:
 
             self._environments = AsyncEnvironmentsClient(client_wrapper=self._client_wrapper)
         return self._environments
-
-    @property
-    def activity(self):
-        if self._activity is None:
-            from .activity.client import AsyncActivityClient  # noqa: E402
-
-            self._activity = AsyncActivityClient(client_wrapper=self._client_wrapper)
-        return self._activity
 
 
 def _get_base_url(*, base_url: typing.Optional[str] = None, environment: TeamsEnvironment) -> str:

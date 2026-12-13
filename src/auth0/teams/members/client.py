@@ -7,21 +7,13 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
-from ..types.client_id import ClientId
 from ..types.get_members_response_content import GetMembersResponseContent
-from ..types.invite_members_response_content import InviteMembersResponseContent
 from ..types.list_members_response_content import ListMembersResponseContent
 from ..types.team_member import TeamMember
-from ..types.team_member_role_enum import TeamMemberRoleEnum
-from ..types.tenant_id import TenantId
-from ..types.tenant_member_role_enum import TenantMemberRoleEnum
-from ..types.update_members_response_content import UpdateMembersResponseContent
 from .raw_client import AsyncRawMembersClient, RawMembersClient
 
 if typing.TYPE_CHECKING:
     from .tenants.client import AsyncTenantsClient, TenantsClient
-# this is used as the default value for optional parameters
-OMIT = typing.cast(typing.Any, ...)
 
 
 class MembersClient:
@@ -86,78 +78,15 @@ class MembersClient:
         """
         return self._raw_client.list(take=take, from_=from_, request_options=request_options)
 
-    def invite(
-        self,
-        *,
-        email: str,
-        role: TeamMemberRoleEnum,
-        tenant_ids: typing.Optional[typing.Sequence[TenantId]] = OMIT,
-        tenant_roles: typing.Optional[typing.Sequence[TenantMemberRoleEnum]] = OMIT,
-        client_ids: typing.Optional[typing.Sequence[ClientId]] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> InviteMembersResponseContent:
+    def get(
+        self, member_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetMembersResponseContent:
         """
-        This endpoint invites a new member to the team and optionally grants them access to one or more tenants with specified roles
+        Returns the team member's identity and team-level role. Tenant access is retrieved via /api/v1/members/{member_id}/tenants/{environment}.
 
         Parameters
         ----------
-        email : str
-            The email of the team member
-
-        role : TeamMemberRoleEnum
-
-        tenant_ids : typing.Optional[typing.Sequence[TenantId]]
-            Specifies an optional list of tenant IDs and their corresponding role assignments.
-
-        tenant_roles : typing.Optional[typing.Sequence[TenantMemberRoleEnum]]
-            The list of roles for each tenant.
-
-        client_ids : typing.Optional[typing.Sequence[ClientId]]
-            The list of apps the user has access to for the 'editor-specific-apps' role. This property is only present for this role.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        InviteMembersResponseContent
-            Team member invited
-
-        Examples
-        --------
-        from auth0 import Teams
-
-        client = Teams(
-            token="YOUR_TOKEN",
-        )
-        client.members.invite(
-            email="jane.smith@company.com",
-            role="teams_contributor",
-            tenant_ids=[
-                "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-                "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
-            ],
-            tenant_roles=["owner", "editor-users"],
-            client_ids=["client_123", "client_456"],
-        )
-        """
-        _response = self._raw_client.invite(
-            email=email,
-            role=role,
-            tenant_ids=tenant_ids,
-            tenant_roles=tenant_roles,
-            client_ids=client_ids,
-            request_options=request_options,
-        )
-        return _response.data
-
-    def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetMembersResponseContent:
-        """
-        Returns the team member's identity and team-level role. Tenant access is retrieved via /api/members/{id}/tenants/{environment}.
-
-        Parameters
-        ----------
-        id : str
+        member_id : str
             The unique ID of the team member to retrieve.
 
         request_options : typing.Optional[RequestOptions]
@@ -176,77 +105,10 @@ class MembersClient:
             token="YOUR_TOKEN",
         )
         client.members.get(
-            id="id",
+            member_id="member_id",
         )
         """
-        _response = self._raw_client.get(id, request_options=request_options)
-        return _response.data
-
-    def delete(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
-        """
-        This endpoint deletes a team member from the team.
-
-        Parameters
-        ----------
-        id : str
-            The unique ID of the team member to delete.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        None
-
-        Examples
-        --------
-        from auth0 import Teams
-
-        client = Teams(
-            token="YOUR_TOKEN",
-        )
-        client.members.delete(
-            id="id",
-        )
-        """
-        _response = self._raw_client.delete(id, request_options=request_options)
-        return _response.data
-
-    def update(
-        self, id: str, *, role: TeamMemberRoleEnum, request_options: typing.Optional[RequestOptions] = None
-    ) -> UpdateMembersResponseContent:
-        """
-        This endpoint can be used to change the team-level role for the team member
-
-        Parameters
-        ----------
-        id : str
-            The unique ID of the team member to update
-
-        role : TeamMemberRoleEnum
-            The new role to assign to the team member.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        UpdateMembersResponseContent
-            Team member updated successfully
-
-        Examples
-        --------
-        from auth0 import Teams
-
-        client = Teams(
-            token="YOUR_TOKEN",
-        )
-        client.members.update(
-            id="id",
-            role="teams_owner",
-        )
-        """
-        _response = self._raw_client.update(id, role=role, request_options=request_options)
+        _response = self._raw_client.get(member_id, request_options=request_options)
         return _response.data
 
     @property
@@ -329,88 +191,15 @@ class AsyncMembersClient:
         """
         return await self._raw_client.list(take=take, from_=from_, request_options=request_options)
 
-    async def invite(
-        self,
-        *,
-        email: str,
-        role: TeamMemberRoleEnum,
-        tenant_ids: typing.Optional[typing.Sequence[TenantId]] = OMIT,
-        tenant_roles: typing.Optional[typing.Sequence[TenantMemberRoleEnum]] = OMIT,
-        client_ids: typing.Optional[typing.Sequence[ClientId]] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> InviteMembersResponseContent:
-        """
-        This endpoint invites a new member to the team and optionally grants them access to one or more tenants with specified roles
-
-        Parameters
-        ----------
-        email : str
-            The email of the team member
-
-        role : TeamMemberRoleEnum
-
-        tenant_ids : typing.Optional[typing.Sequence[TenantId]]
-            Specifies an optional list of tenant IDs and their corresponding role assignments.
-
-        tenant_roles : typing.Optional[typing.Sequence[TenantMemberRoleEnum]]
-            The list of roles for each tenant.
-
-        client_ids : typing.Optional[typing.Sequence[ClientId]]
-            The list of apps the user has access to for the 'editor-specific-apps' role. This property is only present for this role.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        InviteMembersResponseContent
-            Team member invited
-
-        Examples
-        --------
-        import asyncio
-
-        from auth0 import AsyncTeams
-
-        client = AsyncTeams(
-            token="YOUR_TOKEN",
-        )
-
-
-        async def main() -> None:
-            await client.members.invite(
-                email="jane.smith@company.com",
-                role="teams_contributor",
-                tenant_ids=[
-                    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-                    "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
-                ],
-                tenant_roles=["owner", "editor-users"],
-                client_ids=["client_123", "client_456"],
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.invite(
-            email=email,
-            role=role,
-            tenant_ids=tenant_ids,
-            tenant_roles=tenant_roles,
-            client_ids=client_ids,
-            request_options=request_options,
-        )
-        return _response.data
-
     async def get(
-        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self, member_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetMembersResponseContent:
         """
-        Returns the team member's identity and team-level role. Tenant access is retrieved via /api/members/{id}/tenants/{environment}.
+        Returns the team member's identity and team-level role. Tenant access is retrieved via /api/v1/members/{member_id}/tenants/{environment}.
 
         Parameters
         ----------
-        id : str
+        member_id : str
             The unique ID of the team member to retrieve.
 
         request_options : typing.Optional[RequestOptions]
@@ -434,96 +223,13 @@ class AsyncMembersClient:
 
         async def main() -> None:
             await client.members.get(
-                id="id",
+                member_id="member_id",
             )
 
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.get(id, request_options=request_options)
-        return _response.data
-
-    async def delete(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
-        """
-        This endpoint deletes a team member from the team.
-
-        Parameters
-        ----------
-        id : str
-            The unique ID of the team member to delete.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        None
-
-        Examples
-        --------
-        import asyncio
-
-        from auth0 import AsyncTeams
-
-        client = AsyncTeams(
-            token="YOUR_TOKEN",
-        )
-
-
-        async def main() -> None:
-            await client.members.delete(
-                id="id",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.delete(id, request_options=request_options)
-        return _response.data
-
-    async def update(
-        self, id: str, *, role: TeamMemberRoleEnum, request_options: typing.Optional[RequestOptions] = None
-    ) -> UpdateMembersResponseContent:
-        """
-        This endpoint can be used to change the team-level role for the team member
-
-        Parameters
-        ----------
-        id : str
-            The unique ID of the team member to update
-
-        role : TeamMemberRoleEnum
-            The new role to assign to the team member.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        UpdateMembersResponseContent
-            Team member updated successfully
-
-        Examples
-        --------
-        import asyncio
-
-        from auth0 import AsyncTeams
-
-        client = AsyncTeams(
-            token="YOUR_TOKEN",
-        )
-
-
-        async def main() -> None:
-            await client.members.update(
-                id="id",
-                role="teams_owner",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.update(id, role=role, request_options=request_options)
+        _response = await self._raw_client.get(member_id, request_options=request_options)
         return _response.data
 
     @property

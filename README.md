@@ -1,60 +1,51 @@
-# Auth0 Teams SDK for Python
+![Python SDK for Auth0 Teams](https://cdn.auth0.com/website/sdks/banners/teams-python-banner.png)
+
+<div align="center">
 
 [![pypi](https://img.shields.io/pypi/v/auth0-teams-python)](https://pypi.python.org/pypi/auth0-teams-python)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/auth0/teams-python/blob/HEAD/LICENSE)
+[![License](https://img.shields.io/:license-Apache%202.0-blue.svg?style=flat)](https://github.com/auth0/teams-python/blob/HEAD/LICENSE)
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fauth0%2Fteams-python)
 
-The Auth0 Teams SDK for Python provides convenient access to the Auth0 Teams API from Python.
+📚 [Documentation](#documentation) • 🚀 [Getting Started](#getting-started) • 💬 [Feedback](#feedback)
 
-## Table of Contents
+</div>
 
-- [Installation](#installation)
-- [Reference](#reference)
-- [Usage](#usage)
-- [Async Client](#async-client)
-- [Exception Handling](#exception-handling)
-- [Pagination](#pagination)
-- [Advanced](#advanced)
-  - [Access Raw Response Data](#access-raw-response-data)
-  - [Retries](#retries)
-  - [Timeouts](#timeouts)
-  - [Additional Headers](#additional-headers)
-  - [Logging](#logging)
-  - [Telemetry](#telemetry)
-  - [Custom Client](#custom-client)
-- [Feedback](#feedback)
-  - [Contributing](#contributing)
-  - [Raise an issue](#raise-an-issue)
-  - [Vulnerability Reporting](#vulnerability-reporting)
-- [What is Auth0?](#what-is-auth0)
+---
 
-## Installation
+## Documentation
+
+- [Docs Site](https://auth0.com/docs) - explore our docs site and learn more about Auth0
+- [API Reference](https://github.com/auth0/teams-python/blob/HEAD/./reference.md) - full reference for this library
+
+## Getting Started
+
+### Requirements
+
+This library supports the following tooling versions:
+
+- Python >= 3.11
+
+### Installation
 
 ```sh
 pip install auth0-teams-python
 ```
 
-**Requirements:**
-- Python ≥3.10
+### Configure the SDK
 
-## Reference
-
-A full reference for this library is available [here](https://github.com/auth0/teams-python/blob/HEAD/./reference.md).
-
-## Usage
-
-The client supports two authentication modes. With an existing token (a static string,
-or a callable that returns one from your own auth flow):
+Pass an existing token, either a static string or a callable that returns one from your
+own auth flow:
 
 ```python
 from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 ```
+
+<!-- EA: client credentials are disabled; the release supports token auth only.
 
 For backend scripts or admin tooling, pass client credentials and the SDK acquires and
 refreshes the token for you via the OAuth 2.0 client credentials grant:
@@ -70,30 +61,17 @@ client = Teams(
 )
 ```
 
+-->
+
 Then call the API:
 
 ```python
-client.members.invite(
-    email="jane.smith@company.com",
-    role="teams_contributor",
-    tenant_ids=[
-        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd"
-    ],
-    tenant_roles=[
-        "owner",
-        "editor-users"
-    ],
-    client_ids=[
-        "client_123",
-        "client_456"
-    ],
-)
+client.members.list(take=10)
 ```
 
-The API base URL and audience are derived from `team_slug`
-(`https://{team_slug}.teams.auth0.com`). Override either with the `base_url` or
-`audience` parameters when needed.
+The API base URL is derived from `team_slug`
+(`https://{team_slug}.teams.auth0.com`). Override it with the `base_url` parameter
+when needed.
 
 ## Async Client
 
@@ -106,28 +84,12 @@ from auth0.teams import AsyncTeams
 
 client = AsyncTeams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 
 
 async def main() -> None:
-    await client.members.invite(
-        email="jane.smith@company.com",
-        role="teams_contributor",
-        tenant_ids=[
-            "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-            "b1c9e21e-1234-4ad6-b3d0-352c6236abcd"
-        ],
-        tenant_roles=[
-            "owner",
-            "editor-users"
-        ],
-        client_ids=[
-            "client_123",
-            "client_456"
-        ],
-    )
+    await client.members.list(take=10)
 
 
 asyncio.run(main())
@@ -142,7 +104,7 @@ will be thrown.
 from auth0.teams.core.api_error import ApiError
 
 try:
-    client.members.invite(...)
+    client.members.list(...)
 except ApiError as e:
     print(e.status_code)
     print(e.body)
@@ -157,7 +119,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
 )
 
@@ -187,7 +148,7 @@ The `.with_raw_response` property returns a "raw" client that can be used to acc
 from auth0.teams import Teams
 
 client = Teams(...)
-response = client.members.with_raw_response.invite(...)
+response = client.members.with_raw_response.list(...)
 print(response.headers)  # access the response headers
 print(response.status_code)  # access the response status code
 print(response.data)  # access the underlying object
@@ -208,7 +169,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `max_retries` request option to configure this behavior.
 
 ```python
-client.members.invite(..., request_options={
+client.members.list(..., request_options={
     "max_retries": 1
 })
 ```
@@ -223,7 +184,7 @@ from auth0.teams import Teams
 client = Teams(..., timeout=20.0)
 
 # Override timeout for a specific method
-client.members.invite(..., request_options={
+client.members.list(..., request_options={
     "timeout_in_seconds": 1
 })
 ```
@@ -237,7 +198,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     headers={"X-Custom-Header": "custom value"},
 )
@@ -252,7 +212,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     logging={"level": "debug"},
 )
@@ -271,7 +230,6 @@ from auth0.teams import Teams
 
 client = Teams(
     team_slug="acme",
-    tenant_domain="acme.us.auth0.com",
     token="<token>",
     client_info={"name": "my-wrapper", "version": "1.0.0"},
 )
