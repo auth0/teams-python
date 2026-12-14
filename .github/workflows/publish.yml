@@ -53,6 +53,7 @@ jobs:
       # Centrally maintained scanner. Pinned to a commit SHA (devsecops-tooling main at time of writing)
       # rather than @main so a change upstream cannot alter what runs with these secrets unreviewed.
       - name: Run RL Scanner
+        id: rl_scan
         uses: auth0/devsecops-tooling/.github/actions/rl-scan@e29f26478db18ff0bcbe4bc447a8fbd54fbeec9e # main
         with:
           artifact-name: "auth0-teams-python"
@@ -66,6 +67,16 @@ jobs:
           PRODSEC_TOOLS_USER: ${{ secrets.PRODSEC_TOOLS_USER }}
           PRODSEC_TOOLS_TOKEN: ${{ secrets.PRODSEC_TOOLS_TOKEN }}
           PRODSEC_PYTHON_TOOLS_REPO: ${{ secrets.PRODSEC_PYTHON_TOOLS_REPO }}
+
+      # The upstream action records scan-status=failed without a non-zero exit when the artifact is missing.
+      # Do not rely on that: make the job fail unless the scanner explicitly reports success.
+      - name: Fail if the scan did not succeed
+        if: steps.rl_scan.outputs.scan-status != 'success'
+        env:
+          SCAN_STATUS: ${{ steps.rl_scan.outputs.scan-status }}
+        run: |
+          echo "::error::RL scan status was '${SCAN_STATUS}'"
+          exit 1
 
   publish-pypi:
     needs: rl-scanner
