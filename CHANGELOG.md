@@ -2,13 +2,23 @@
 
 ## [1.0.0b0](https://github.com/auth0/teams-python/tree/1.0.0b0) (2026-12-14)
 
-**Added**
-- feat: add the `Teams` and `AsyncTeams` clients for the Teams API v1. All requests use the `/api/v1` prefix and the base URL is derived from `team_slug` as `https://{team_slug}.teams.auth0.com` [\#11](https://github.com/auth0/teams-python/pull/11) ([developerkunal](https://github.com/developerkunal))
-- feat: add the `tenants` client with `list`, `create`, `get` and `delete`, and a nested `tenants.members` client with `list` [\#11](https://github.com/auth0/teams-python/pull/11) ([developerkunal](https://github.com/developerkunal))
-- feat: add the `members` client with `list` and `get`, and a nested `members.tenants` client with `list` [\#11](https://github.com/auth0/teams-python/pull/11) ([developerkunal](https://github.com/developerkunal))
-- feat: add the `environments` client with `list` [\#11](https://github.com/auth0/teams-python/pull/11) ([developerkunal](https://github.com/developerkunal))
-- feat: add `ErrorResponse`, `HostEnvironment`, `TenantNamePrefix`, `ServiceUnavailableError` and `TeamMemberRoleResponseEnum` [\#11](https://github.com/auth0/teams-python/pull/11) ([developerkunal](https://github.com/developerkunal))
-- feat: authenticate with a static `token` string or a callable that returns one. `token` is validated at construction and `None`, an empty string or any other type raises `ValueError`. `team_slug` must be a single DNS label when the base URL is derived from it, otherwise `ValueError` is raised [\#12](https://github.com/auth0/teams-python/pull/12) ([developerkunal](https://github.com/developerkunal))
+**BETA RELEASE** - This is the first beta release of the Python SDK for the Auth0 Teams API, built for the Limited EA. Minor API adjustments may occur before the final 1.0.0 release.
 
-**Changed**
-- docs: update the README with a banner header, a Documentation section and a consolidated Getting Started section [\#7](https://github.com/auth0/teams-python/pull/7) ([rmad17](https://github.com/rmad17))
+**Added**
+
+- **Tenants** - list, create, get and delete tenants with `client.tenants`.
+- **Members** - list and get team members with `client.members`, plus the nested `tenants.members` and `members.tenants` clients.
+- **Environments** - list the environment identifiers where your tenants live with `client.environments`. These identifiers are for use with `members.tenants.list`.
+- **Token authentication** - pass a static token string, or a callable that returns one from your own auth flow. A `token` that is `None`, empty, or any other type raises `ValueError` at construction.
+- **Sync and async** - use `Teams` or `AsyncTeams`.
+- **Teams API v1** - all requests go through the `/api/v1` prefix. The base URL defaults to `https://{team_slug}.teams.auth0.com`.
+- **Input validation** - `team_slug` must be a single DNS label when the base URL is derived from it, otherwise `ValueError` is raised. A custom `base_url` is limited to loopback hosts and non-production domains.
+- **Typed models** - `TenantNamePrefix`, `HostEnvironment`, `TeamMemberRoleResponseEnum`, `ErrorResponse` and a typed `ServiceUnavailableError`.
+- **Pagination and raw responses** - list methods return a `SyncPager` or `AsyncPager`, and `.with_raw_response` gives access to headers, the status code and the typed body.
+- **Resilience and customization** - automatic retries with exponential backoff, client and per-request timeouts, additional headers, opt-in debug logging that redacts sensitive headers, the `client_info` telemetry option, and a custom `httpx` client.
+
+**Note**
+
+- Client credentials are not supported in this EA release. `token` is required.
+- Requires Python 3.11 or later. Install with `pip install auth0-teams-python==1.0.0b0`.
+- See the [README](https://github.com/auth0/teams-python#readme) for setup and usage, and the [API reference](https://github.com/auth0/teams-python/blob/main/reference.md) for every method.
